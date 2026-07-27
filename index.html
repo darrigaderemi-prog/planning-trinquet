@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Planning des Trinquets - Duos & Créneaux Mensuels</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Lato', 'sans-serif'],
+                        heading: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; width: 100% !important; max-width: none !important; }
+            .cal-cell { min-height: 90px !important; }
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+        .cal-cell { min-height: 118px; }
+/* Optimisation Mobile */
+     @media (max-width: 640px) {
+         .cal-cell { min-height: 78px !important; }
+         .cal-grid { gap: 3px !important; }
+         header { padding: 12px !important; }
+         .modal-content {
+             margin: 8px !important;
+             border-radius: 16px !important;
+         }
+     }
+
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-800 font-sans min-h-screen p-3 md:p-6">
+
+    <div class="max-w-[1500px] mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden print-card flex flex-col min-h-[860px]">
+
+        <!-- HEADER -->
+        <header class="bg-slate-900 text-white p-5 border-b border-slate-800 no-print">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <img src="data:image/png;base64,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" alt="Logo Trinquet des Charmilles" class="w-12 h-12 md:w-14 md:h-14 object-contain flex-shrink-0">
+                    <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-indigo-600 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full text-white">Trinquets & Duos</span>
+                        <span class="text-slate-400 text-xs"><i class="fa-solid fa-calendar-days mr-1"></i> Horizon 2026 - 2040</span>
+                    </div>
+                    <h1 class="font-heading text-xl md:text-2xl font-bold mt-1 text-white">Planning des Trinquets — Créneaux & Équipes</h1>
+                </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="adminOnlyActions" class="hidden flex-wrap items-center gap-2">
+                        <button onclick="openAddModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-lg font-semibold text-xs transition flex items-center gap-1.5 shadow-md shadow-indigo-600/30">
+                            <i class="fa-solid fa-plus"></i> Nouveau Créneau
+                        </button>
+
+                        <button onclick="openTeamsModal()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-2 rounded-lg font-medium text-xs transition flex items-center gap-1.5 shadow-md shadow-sky-600/30">
+                            <i class="fa-solid fa-people-group"></i> Gérer les Équipes
+                        </button>
+
+                        <button onclick="openCourtsModal()" class="bg-teal-600 hover:bg-teal-500 text-white px-3 py-2 rounded-lg font-medium text-xs transition flex items-center gap-1.5 shadow-md shadow-teal-600/30">
+                            <i class="fa-solid fa-map-location-dot"></i> Gérer les Trinquets
+                        </button>
+
+                        <div class="w-px h-6 bg-slate-700 mx-0.5"></div>
+
+                        <button onclick="copyMonthSlots()" title="Copie les créneaux du mois affiché (jour de la semaine, horaires, trinquets, titres) sans les équipes" class="bg-violet-600 hover:bg-violet-500 text-white px-3 py-2 rounded-lg font-medium text-xs transition flex items-center gap-1.5 shadow-md shadow-violet-600/30">
+                            <i class="fa-solid fa-copy"></i> Copier le mois
+                        </button>
+
+                        <button id="btnPasteSlots" onclick="pasteMonthSlots()" title="Colle les créneaux copiés dans le mois actuellement affiché" class="bg-violet-800 hover:bg-violet-700 text-white px-3 py-2 rounded-lg font-medium text-xs transition flex items-center gap-1.5 shadow-md shadow-violet-800/30 opacity-40 cursor-not-allowed">
+                            <i class="fa-solid fa-paste"></i> <span id="pasteBtnLabel">Coller (0)</span>
+                        </button>
+
+                        <button id="btnClearClipboard" onclick="clearSlotClipboard()" title="Vider le presse-papier" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-2 rounded-lg text-xs transition">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <button onclick="exportICSFile()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-lg font-semibold text-xs transition flex items-center gap-1.5 shadow-md shadow-emerald-600/30">
+                        <i class="fa-solid fa-calendar-plus"></i> Export iCal (.ICS)
+                    </button>
+
+                    <button onclick="exportCSVFile()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg font-medium text-xs border border-slate-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-csv text-emerald-400"></i> Excel / CSV
+                    </button>
+
+                    <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg font-medium text-xs border border-slate-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-print text-indigo-400"></i> Imprimer / PDF
+                    </button>
+
+                    <button onclick="openShareModal()" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 rounded-lg font-medium text-xs transition flex items-center gap-1.5 shadow-md shadow-amber-600/30">
+                        <i class="fa-solid fa-share-nodes"></i> Partager
+                    </button>
+
+                    <div class="w-px h-6 bg-slate-700 mx-1"></div>
+
+                    <button id="btnLogin" onclick="openLoginModal()" class="bg-slate-800 hover:bg-amber-600 text-amber-300 hover:text-white px-3 py-2 rounded-lg font-bold text-xs border border-amber-700/50 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i> Connexion Admin
+                    </button>
+
+                    <button id="btnLogout" onclick="logoutAdmin()" class="hidden bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-2 rounded-lg font-bold text-xs transition flex items-center gap-1.5 shadow-md shadow-emerald-700/30">
+                        <i class="fa-solid fa-lock-open"></i> Déconnexion
+                    </button>
+                </div>
+            </div>
+
+            <!-- MODE BANNER -->
+            <div id="modeBanner" class="mt-3 rounded-lg px-3 py-1.5 text-[11px] font-bold flex items-center gap-2 bg-amber-500/15 text-amber-300 border border-amber-600/40">
+                <i id="modeBannerIcon" class="fa-solid fa-lock"></i>
+                <span id="modeBannerText">Mode Utilisateur — Consultation uniquement</span>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                <!-- Month Controls -->
+                <div class="md:col-span-5 flex items-center gap-2 bg-slate-800 p-1.5 rounded-xl border border-slate-700">
+                    <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+
+                    <div class="flex-1 flex items-center justify-center gap-2">
+                        <select id="monthSelect" onchange="updateView()" class="bg-slate-900 text-indigo-400 font-bold px-2 py-1 rounded-md border border-slate-700 text-xs"></select>
+                        <select id="yearSelect" onchange="updateView()" class="bg-slate-900 text-white font-semibold px-2 py-1 rounded-md border border-slate-700 text-xs"></select>
+                    </div>
+
+                    <button onclick="changeMonth(1)" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Period Display -->
+                <div class="md:col-span-3 text-center md:text-left">
+                    <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Mois affiché</span>
+                    <span id="periodDisplay" class="font-semibold text-slate-200 text-xs">--</span>
+                </div>
+
+                <!-- Filters -->
+                <div class="md:col-span-4 grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="filterTrinquet" class="text-[10px] text-slate-400 block"><i class="fa-solid fa-filter mr-1"></i>Trinquet</label>
+                        <select id="filterTrinquet" onchange="updateView()" class="w-full bg-slate-800 text-slate-200 text-xs py-1.5 px-2 rounded-lg border border-slate-700 focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label for="filterDuo" class="text-[10px] text-slate-400 block"><i class="fa-solid fa-filter mr-1"></i>Équipe</label>
+                        <select id="filterDuo" onchange="updateView()" class="w-full bg-slate-800 text-slate-200 text-xs py-1.5 px-2 rounded-lg border border-slate-700 focus:outline-none"></select>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- TOAST -->
+        <div id="toastMessage" class="hidden bg-emerald-500 text-white text-xs px-4 py-2 font-bold text-center transition-all">
+            <i class="fa-solid fa-circle-check mr-1"></i> <span id="toastText">Notification</span>
+        </div>
+
+        <!-- STATS -->
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-4 flex-wrap">
+                <div id="trinquetLegend" class="flex items-center gap-3 flex-wrap"></div>
+            </div>
+
+            <div class="flex items-center gap-4 text-slate-600 font-medium">
+                <div>Créneaux du mois : <span id="statCount" class="font-bold text-indigo-600">0</span></div>
+                <div class="h-3 w-px bg-slate-300"></div>
+                <div>Total heures : <span id="statHours" class="font-bold text-slate-800">0h</span></div>
+                <div class="h-3 w-px bg-slate-300"></div>
+                <div>Équipes actives : <span id="statDuos" class="font-bold text-slate-800">0</span></div>
+            </div>
+        </div>
+
+        <!-- CALENDAR -->
+        <div class="flex-1 p-4 overflow-x-auto custom-scrollbar">
+            <div class="min-w-[900px]">
+                <!-- Weekday header -->
+                <div class="cal-grid mb-2 text-center font-heading text-xs">
+                    <div class="bg-slate-100 py-2 rounded-lg font-bold text-slate-500">Lun</div>
+                    <div class="bg-slate-100 py-2 rounded-lg font-bold text-slate-500">Mar</div>
+                    <div class="bg-slate-100 py-2 rounded-lg font-bold text-slate-500">Mer</div>
+                    <div class="bg-slate-100 py-2 rounded-lg font-bold text-slate-500">Jeu</div>
+                    <div class="bg-slate-100 py-2 rounded-lg font-bold text-slate-500">Ven</div>
+                    <div class="bg-indigo-50 py-2 rounded-lg text-indigo-900 font-bold">Sam</div>
+                    <div class="bg-indigo-50 py-2 rounded-lg text-indigo-900 font-bold">Dim</div>
+                </div>
+
+                <!-- Month body -->
+                <div id="calendarBody" class="cal-grid"></div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="bg-slate-100 border-t border-slate-200 px-5 py-2.5 text-[11px] text-slate-500 flex justify-between items-center no-print">
+            <div><i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i> Astuce : cliquez sur un jour pour ajouter un créneau, sur un créneau pour le modifier, ou utilisez « Copier le mois » / « Coller » pour réutiliser une trame récurrente d'un mois à l'autre.</div>
+            <div>Planning Trinquets & Duos © 2026-2040</div>
+        </footer>
+    </div>
+
+    <!-- MODAL CRENEAU -->
+    <div id="slotModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100">
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+                <h3 id="modalTitle" class="font-heading font-bold text-base"><i class="fa-solid fa-calendar-plus text-indigo-400 mr-2"></i> Créneau de Trinquet</h3>
+                <button onclick="closeModal('slotModal')" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="slotForm" onsubmit="handleFormSubmit(event)" class="p-5 space-y-3">
+                <input type="hidden" id="slotId">
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Intitulé / Match *</label>
+                    <input type="text" id="slotTitle" required placeholder="ex: Match amical - Équipe A vs B" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Date *</label>
+                        <input type="date" id="slotDate" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Heure de Début *</label>
+                        <select id="slotHour" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500">
+                            <option value="08:00">08:00</option>
+                            <option value="09:00">09:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="11:00">11:00</option>
+                            <option value="12:00">12:00</option>
+                            <option value="13:00">13:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                            <option value="18:00">18:00</option>
+                            <option value="19:00">19:00</option>
+                            <option value="20:00">20:00</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Durée *</label>
+                        <select id="slotDuration" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500">
+                            <option value="1">1 Heure</option>
+                            <option value="1.5">1h30</option>
+                            <option value="2">2 Heures</option>
+                            <option value="3">3 Heures</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Trinquet *</label>
+                        <div class="flex items-center gap-2">
+                            <span id="slotTrinquetDot" class="w-3 h-3 rounded-full bg-indigo-500 shrink-0"></span>
+                            <select id="slotTrinquet" required onchange="updateSlotTrinquetDot()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Équipes (Duos) *</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <select id="slotDuo" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500"></select>
+                        <select id="slotDuo2" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+                    <span class="text-[10px] text-slate-400 block mt-1">À gauche : équipe 1 (obligatoire). À droite : équipe adverse (optionnel).</span>
+                </div>
+
+                <p id="slotReadOnlyHint" class="hidden text-[10px] text-slate-400 italic -mt-1"><i class="fa-solid fa-lock mr-1"></i>Consultation uniquement — connectez-vous en administrateur pour modifier.</p>
+
+                <div class="pt-3 flex justify-between items-center border-t border-slate-100">
+                    <button type="button" id="btnDeleteSlot" onclick="deleteCurrentSlot()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 px-3 py-1.5 rounded-lg text-xs font-bold transition hidden">
+                        <i class="fa-solid fa-trash mr-1"></i> Supprimer
+                    </button>
+                    <div class="flex gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('slotModal')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold">Fermer</button>
+                        <button type="submit" id="btnSaveSlot" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold">Enregistrer</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL EQUIPES -->
+    <div id="teamsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-100">
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+                <h3 class="font-heading font-bold text-base"><i class="fa-solid fa-people-group text-sky-400 mr-2"></i> Gérer les Équipes (Duos)</h3>
+                <button onclick="closeModal('teamsModal')" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-600">Définissez le pool de duos disponibles. Chaque duo est constitué de deux joueurs et pourra être affecté aux créneaux du planning.</p>
+
+                <div id="duosList" class="space-y-2 max-h-[50vh] overflow-y-auto custom-scrollbar pr-1"></div>
+
+                <button onclick="addDuoRow()" class="w-full border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:text-indigo-600 text-slate-500 rounded-lg py-2 text-xs font-bold transition">
+                    <i class="fa-solid fa-plus mr-1"></i> Ajouter une équipe
+                </button>
+
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-3">
+                    <button type="button" onclick="closeModal('teamsModal')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold">Annuler</button>
+                    <button type="button" onclick="saveTeams()" class="px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold">Enregistrer les équipes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TRINQUETS -->
+    <div id="courtsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100">
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+                <h3 class="font-heading font-bold text-base"><i class="fa-solid fa-map-location-dot text-teal-400 mr-2"></i> Gérer les Trinquets (Terrains)</h3>
+                <button onclick="closeModal('courtsModal')" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-600">Définissez la liste des trinquets (terrains) disponibles, et choisissez une couleur pour chacun : elle sera reprise sur les créneaux du calendrier pour repérer le terrain en un coup d'œil.</p>
+
+                <div id="courtsList" class="space-y-2 max-h-[50vh] overflow-y-auto custom-scrollbar pr-1"></div>
+
+                <button onclick="addCourtRow()" class="w-full border-2 border-dashed border-slate-300 hover:border-teal-400 hover:text-teal-600 text-slate-500 rounded-lg py-2 text-xs font-bold transition">
+                    <i class="fa-solid fa-plus mr-1"></i> Ajouter un trinquet
+                </button>
+
+                <div class="flex justify-end gap-2 border-t border-slate-100 pt-3">
+                    <button type="button" onclick="closeModal('courtsModal')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold">Annuler</button>
+                    <button type="button" onclick="saveCourts()" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-xs font-bold">Enregistrer les trinquets</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SHARE -->
+    <div id="shareModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-100">
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+                <h3 class="font-heading font-bold text-base"><i class="fa-solid fa-share-nodes text-amber-400 mr-2"></i> Partager ou Importer le Planning</h3>
+                <button onclick="closeModal('shareModal')" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-600">Copiez les données brutes (JSON) pour les transmettre, ou collez un code reçu pour mettre à jour votre planning (équipes + créneaux).</p>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Code des données :</label>
+                    <textarea id="jsonShareText" rows="7" class="w-full font-mono text-[11px] p-3 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                </div>
+
+                <div class="flex flex-wrap gap-2 justify-between items-center border-t border-slate-100 pt-3">
+                    <button onclick="copyShareCode()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i> Copier dans le presse-papier
+                    </button>
+                    <button id="btnImportShare" onclick="importShareCode()" class="hidden bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-import text-amber-400"></i> Importer le code collé
+                    </button>
+                </div>
+                <p id="importAdminHint" class="hidden text-[10px] text-slate-400 italic"><i class="fa-solid fa-lock mr-1"></i>Connectez-vous en administrateur pour importer un nouveau planning.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LOGIN ADMIN -->
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-100">
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+                <h3 class="font-heading font-bold text-base"><i class="fa-solid fa-lock text-amber-400 mr-2"></i> Connexion Administrateur</h3>
+                <button onclick="closeModal('loginModal')" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="p-5 space-y-3">
+                <p class="text-xs text-slate-600">Saisissez le mot de passe administrateur pour déverrouiller les fonctions de modification.</p>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Mot de passe</label>
+                    <input type="password" id="loginPassword" required autocomplete="current-password" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" placeholder="••••••••••">
+                </div>
+                <p id="loginError" class="hidden text-[11px] text-rose-600 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Mot de passe incorrect.</p>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('loginModal')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold">Annuler</button>
+                    <button type="submit" class="px-4 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-unlock"></i> Se connecter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        const HOURS = ["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
+        const MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+        const WEEKDAYS = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+
+        // ---- Palette de couleurs disponibles pour les trinquets ----
+        const COURT_COLOR_PALETTE = [
+            { id: 'indigo',  label: 'Indigo' },
+            { id: 'teal',    label: 'Sarcelle' },
+            { id: 'violet',  label: 'Violet' },
+            { id: 'amber',   label: 'Ambre' },
+            { id: 'emerald', label: 'Émeraude' },
+            { id: 'sky',     label: 'Ciel' },
+            { id: 'rose',    label: 'Rose' },
+            { id: 'orange',  label: 'Orange' },
+            { id: 'lime',    label: 'Citron vert' },
+            { id: 'fuchsia', label: 'Fuchsia' },
+            { id: 'cyan',    label: 'Cyan' },
+            { id: 'slate',   label: 'Ardoise' }
+        ];
+        const DEFAULT_COURT_COLOR = 'indigo';
+
+        function getDefaultCourts() {
+            return [
+                { name: 'Trinquet 1', color: 'indigo' },
+                { name: 'Trinquet 2', color: 'teal' },
+                { name: 'Trinquet 3', color: 'violet' }
+            ];
+        }
+
+        const now = new Date();
+        let currentYear = now.getFullYear();
+        let currentMonth = now.getMonth();
+
+        // ---- Séries harmonisées (1re, 2e, 3e, 4e) ----
+        const SERIE_LABELS = { '1': '1re série', '2': '2e série', '3': '3e série', '4': '4e série' };
+        const SERIE_SHORT  = { '1': '1re',        '2': '2e',        '3': '3e',        '4': '4e' };
+        function serieLabel(serie) {
+            if (!serie) return null;
+            return SERIE_LABELS[String(serie)] || `${serie}e série`;
+        }
+        function serieShort(serie) {
+            if (!serie) return null;
+            return SERIE_SHORT[String(serie)] || `${serie}e`;
+        }
+
+        // Trie les équipes par série (1re, 2e, 3e...) puis par nom pour un classement stable
+        function sortedDuos() {
+            return [...duosData].sort((a, b) => {
+                const sa = parseFloat(a.serie) || 99;
+                const sb = parseFloat(b.serie) || 99;
+                if (sa !== sb) return sa - sb;
+                return getDuoLabel(a.id).localeCompare(getDuoLabel(b.id), 'fr');
+            });
+        }
+
+        // ---- Storage (sécurisé : repli en mémoire si localStorage indisponible) ----
+        const memStore = {};
+        const safeStore = {
+            get(key, fallback) {
+                try { const v = window.localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+                catch (e) { return memStore[key] !== undefined ? memStore[key] : fallback; }
+            },
+            set(key, val) {
+                memStore[key] = val;
+                try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+            }
+        };
+
+        let duosData = safeStore.get('trinquet_duos_v1', getDefaultDuos());
+        let slotsData = safeStore.get('trinquet_slots_v1', getDefaultSlots());
+        let trinquetsData = safeStore.get('trinquet_courts_v1', getDefaultCourts());
+        // Migration : les anciennes données stockaient de simples chaînes ("Trinquet 1")
+        // au lieu d'objets { name, color }. On les convertit à la volée.
+        trinquetsData = trinquetsData.map((t, i) => {
+            if (typeof t === 'string') {
+                return { name: t, color: COURT_COLOR_PALETTE[i % COURT_COLOR_PALETTE.length].id };
+            }
+            return { name: t.name, color: t.color || DEFAULT_COURT_COLOR };
+        });
+
+        function getCourtColor(name) {
+            const court = trinquetsData.find(t => t.name === name);
+            return (court && court.color) || DEFAULT_COURT_COLOR;
+        }
+
+        function renderTrinquetLegend() {
+            const box = document.getElementById('trinquetLegend');
+            if (!box) return;
+            box.innerHTML = trinquetsData.map(t => `
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-${t.color}-500"></span>
+                    <span class="font-bold text-slate-700">${t.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function getDefaultDuos() {
+            return [
+                { id: 'd1', players: ['Jean Dupont', 'Marie Curie'], serie: '1' },
+                { id: 'd2', players: ['Alexandre Martin', 'Sophie Bernard'], serie: '2' },
+                { id: 'd3', players: ['Claire Dubois', 'Thomas Lefèvre'], serie: '3' },
+                { id: 'd4', players: ['Lucas Moreau', 'Emma Petit'], serie: '4' }
+            ];
+        }
+
+        function getDefaultSlots() {
+            // Demo: a few slots in the current month
+            const y = now.getFullYear(), m = now.getMonth();
+            const iso = (day) => `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+            return [
+                { id: 's1', date: iso(6),  hour: '14:00', duration: 2,   title: 'Entraînement jeunes', trinquet: 'Trinquet 1', duoId: 'd1' },
+                { id: 's2', date: iso(10), hour: '18:00', duration: 1.5, title: 'Match amical', trinquet: 'Trinquet 2', duoId: 'd2', duoId2: 'd3' },
+                { id: 's3', date: iso(17), hour: '16:00', duration: 2,   title: 'Tournoi interne', trinquet: 'Trinquet 1', duoId: 'd3' },
+                { id: 's4', date: iso(24), hour: '19:00', duration: 2,   title: 'Compétition régionale', trinquet: 'Trinquet 3', duoId: 'd4' }
+            ];
+        }
+
+        function cacheLocally() {
+            safeStore.set('trinquet_duos_v1', duosData);
+            safeStore.set('trinquet_slots_v1', slotsData);
+            safeStore.set('trinquet_courts_v1', trinquetsData);
+        }
+        function saveDuoStorage() { cacheLocally(); pushServerData(); }
+        function saveSlotStorage() { cacheLocally(); pushServerData(); }
+        function saveCourtStorage() { cacheLocally(); pushServerData(); }
+
+        // ==========================================================
+        // ---- Synchronisation serveur (Netlify Function + Blobs) ----
+        // Toutes les données (terrains, duos, créneaux) sont stockées
+        // côté serveur pour que joueurs et admin voient le même
+        // planning. Le mot de passe admin n'est jamais persisté :
+        // il ne vit qu'en mémoire (variable `adminPassword`) et est
+        // envoyé au serveur uniquement pour autoriser une écriture.
+        // ==========================================================
+        const API_URL = '/.netlify/functions/planning';
+
+        function applyServerPayload(data) {
+            if (!data) return;
+            if (Array.isArray(data.duos)) duosData = data.duos;
+            if (Array.isArray(data.slots)) slotsData = data.slots;
+            if (Array.isArray(data.trinquets)) {
+                trinquetsData = data.trinquets.map((t, i) => typeof t === 'string'
+                    ? { name: t, color: COURT_COLOR_PALETTE[i % COURT_COLOR_PALETTE.length].id }
+                    : { name: t.name, color: t.color || DEFAULT_COURT_COLOR });
+            }
+            cacheLocally();
+        }
+
+        async function fetchServerData() {
+            try {
+                const res = await fetch(API_URL, { cache: 'no-store' });
+                if (!res.ok) return null;
+                const data = await res.json();
+                return (data && (data.duos || data.slots || data.trinquets)) ? data : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function pushServerData() {
+            if (!isAdmin) return;
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        trinquets: trinquetsData,
+                        duos: duosData,
+                        slots: slotsData,
+                        password: adminPassword
+                    })
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    showToast(err.message || "Erreur lors de l'enregistrement en ligne.", true);
+                }
+            } catch (e) {
+                showToast("Impossible de contacter le serveur. Vos modifications restent en local uniquement.", true);
+            }
+        }
+
+        function isAnyModalOpen() {
+            return ['slotModal', 'teamsModal', 'courtsModal', 'shareModal', 'loginModal'].some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+        }
+
+        async function pollServerData() {
+            if (isAnyModalOpen()) return; // n'écrase pas une édition en cours
+            const data = await fetchServerData();
+            if (!data) return;
+            applyServerPayload(data);
+            populateTrinquetSelects();
+            populateDuoSelects();
+            updateView();
+        }
+
+        function showToast(msg, isError) {
+            const toast = document.getElementById('toastMessage');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.toggle('bg-emerald-500', !isError);
+            toast.classList.toggle('bg-rose-600', !!isError);
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function getDuoLabel(duoId) {
+            if (!duoId) return 'Équipe à définir';
+            const duo = duosData.find(d => d.id === duoId);
+            if (!duo) return 'Équipe à définir';
+            return duo.players.filter(Boolean).join(' & ');
+        }
+
+        function getDuoSerie(duoId) {
+            const duo = duosData.find(d => d.id === duoId);
+            return duo && duo.serie ? duo.serie : null;
+        }
+
+        // Étiquette des équipes d'un créneau (équipe 1 [+ vs équipe 2])
+        function getSlotTeamsLabel(slot) {
+            const t1 = getDuoLabel(slot.duoId);
+            if (slot.duoId2 && slot.duoId2 !== 'NONE') {
+                return `${t1} vs ${getDuoLabel(slot.duoId2)}`;
+            }
+            return t1;
+        }
+
+        // ==========================================================
+        // ---- Authentification administrateur ----
+        // Le mode Administrateur ne se restaure JAMAIS d'une ouverture
+        // à l'autre : `isAdmin` vit uniquement dans cette fermeture
+        // (closure) et redémarre à `false` à chaque chargement du
+        // fichier. Il n'est jamais écrit dans localStorage.
+        // ==========================================================
+        const ADMIN_HASH_SHA256 = '441a79503eea8d9a63f06609014e507f4a123962abc4f755164ac5e33570665c';
+        const ADMIN_FALLBACK_B64 = 'Q2hhcm1pbGxlczIwMjU='; // repli si crypto.subtle indisponible
+
+        let isAdmin = false;
+        let adminPassword = null; // vit uniquement en mémoire, jamais persisté
+        let inactivityTimer = null;
+        const INACTIVITY_LIMIT_MS = 10 * 60 * 1000; // 10 minutes
+
+        async function verifyAdminPassword(pw) {
+            if (window.crypto && window.crypto.subtle) {
+                try {
+                    const data = new TextEncoder().encode(pw);
+                    const digest = await window.crypto.subtle.digest('SHA-256', data);
+                    const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+                    return hex === ADMIN_HASH_SHA256;
+                } catch (e) { /* repli ci-dessous */ }
+            }
+            try { return pw === atob(ADMIN_FALLBACK_B64); } catch (e) { return false; }
+        }
+
+        // Toute fonction qui modifie des données doit commencer par
+        // `if (!requireAdmin()) return;`. Comme `isAdmin` n'existe que
+        // dans cette fermeture, il ne peut pas être modifié depuis la
+        // console (contrairement à une variable globale `window.x`).
+        function requireAdmin() {
+            if (isAdmin) return true;
+            showToast("Action réservée à l'administrateur. Merci de vous connecter.", true);
+            return false;
+        }
+
+        function applyModeUI() {
+            const adminActions = document.getElementById('adminOnlyActions');
+            const btnLogin = document.getElementById('btnLogin');
+            const btnLogout = document.getElementById('btnLogout');
+            const banner = document.getElementById('modeBanner');
+            const bannerIcon = document.getElementById('modeBannerIcon');
+            const bannerText = document.getElementById('modeBannerText');
+            const btnImportShare = document.getElementById('btnImportShare');
+            const importHint = document.getElementById('importAdminHint');
+
+            if (isAdmin) {
+                adminActions.classList.remove('hidden');
+                adminActions.classList.add('flex');
+                btnLogin.classList.add('hidden');
+                btnLogout.classList.remove('hidden');
+                banner.className = 'mt-3 rounded-lg px-3 py-1.5 text-[11px] font-bold flex items-center gap-2 bg-emerald-500/15 text-emerald-300 border border-emerald-600/40';
+                bannerIcon.className = 'fa-solid fa-lock-open';
+                bannerText.textContent = 'Mode Administrateur — Modifications activées';
+                if (btnImportShare) btnImportShare.classList.remove('hidden');
+                if (importHint) importHint.classList.add('hidden');
+            } else {
+                adminActions.classList.add('hidden');
+                adminActions.classList.remove('flex');
+                btnLogin.classList.remove('hidden');
+                btnLogout.classList.add('hidden');
+                banner.className = 'mt-3 rounded-lg px-3 py-1.5 text-[11px] font-bold flex items-center gap-2 bg-amber-500/15 text-amber-300 border border-amber-600/40';
+                bannerIcon.className = 'fa-solid fa-lock';
+                bannerText.textContent = 'Mode Utilisateur — Consultation uniquement';
+                if (btnImportShare) btnImportShare.classList.add('hidden');
+                if (importHint) importHint.classList.remove('hidden');
+            }
+        }
+
+        function resetInactivityTimer() {
+            if (!isAdmin) return;
+            clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => {
+                logoutAdmin(true);
+            }, INACTIVITY_LIMIT_MS);
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginError').classList.add('hidden');
+            const modal = document.getElementById('loginModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('loginPassword').focus(), 50);
+        }
+
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const pw = document.getElementById('loginPassword').value;
+            const ok = await verifyAdminPassword(pw);
+            if (!ok) {
+                document.getElementById('loginError').classList.remove('hidden');
+                return;
+            }
+            isAdmin = true;
+            adminPassword = pw;
+            closeModal('loginModal');
+            applyModeUI();
+            resetInactivityTimer();
+            showToast('Connecté en tant qu\'administrateur.');
+        }
+
+        function logoutAdmin(auto) {
+            const wasAdmin = isAdmin;
+            isAdmin = false;
+            adminPassword = null;
+            clearTimeout(inactivityTimer);
+            applyModeUI();
+            // Ferme toute fenêtre d'administration restée ouverte
+            ['teamsModal', 'courtsModal'].forEach(id => closeModal(id));
+            if (wasAdmin) {
+                showToast(auto === true
+                    ? 'Session verrouillée automatiquement après 10 minutes d\'inactivité.'
+                    : 'Déconnecté. Retour au mode Utilisateur.');
+            }
+        }
+
+        // ---- Init ----
+        document.addEventListener('DOMContentLoaded', async () => {
+            initSelects();
+            const serverData = await fetchServerData();
+            if (serverData) applyServerPayload(serverData);
+            populateTrinquetSelects();
+            populateDuoSelects();
+            updateView();
+            applyModeUI(); // toujours en mode Utilisateur au démarrage (isAdmin n'est jamais persisté)
+            updateClipboardUI();
+            setInterval(pollServerData, 15000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) pollServerData(); });
+
+            ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'].forEach(evt => {
+                document.addEventListener(evt, resetInactivityTimer, { passive: true });
+            });
+        });
+
+        function initSelects() {
+            const yearSelect = document.getElementById('yearSelect');
+            yearSelect.innerHTML = '';
+            for (let y = 2026; y <= 2040; y++) {
+                const o = document.createElement('option');
+                o.value = y; o.textContent = y;
+                yearSelect.appendChild(o);
+            }
+            yearSelect.value = currentYear;
+
+            const monthSelect = document.getElementById('monthSelect');
+            monthSelect.innerHTML = '';
+            MONTHS.forEach((name, idx) => {
+                const o = document.createElement('option');
+                o.value = idx; o.textContent = name;
+                monthSelect.appendChild(o);
+            });
+            monthSelect.value = currentMonth;
+        }
+
+        function populateTrinquetSelects() {
+            const slotSel = document.getElementById('slotTrinquet');
+            const filterSel = document.getElementById('filterTrinquet');
+
+            slotSel.innerHTML = '';
+            trinquetsData.forEach(t => {
+                const o = document.createElement('option'); o.value = t.name; o.textContent = t.name;
+                slotSel.appendChild(o);
+            });
+
+            filterSel.innerHTML = '<option value="ALL">Tous les trinquets</option>';
+            trinquetsData.forEach(t => {
+                const o = document.createElement('option'); o.value = t.name; o.textContent = t.name;
+                filterSel.appendChild(o);
+            });
+
+            renderTrinquetLegend();
+        }
+
+        function populateDuoSelects() {
+            const slotSel = document.getElementById('slotDuo');
+            const slotSel2 = document.getElementById('slotDuo2');
+            const filterSel = document.getElementById('filterDuo');
+
+            const buildOptions = (sel, withNone, withEmptyPlaceholder) => {
+                sel.innerHTML = '';
+                if (withEmptyPlaceholder) {
+                    const o = document.createElement('option');
+                    o.value = ''; o.textContent = '— Équipe à définir —';
+                    sel.appendChild(o);
+                }
+                if (withNone) {
+                    const o = document.createElement('option');
+                    o.value = 'NONE'; o.textContent = '— Aucune (équipe adverse) —';
+                    sel.appendChild(o);
+                }
+                let group = null, groupLabel = null;
+                sortedDuos().forEach(d => {
+                    const serieKey = d.serie ? serieLabel(d.serie) : 'Sans série';
+                    if (serieKey !== groupLabel) {
+                        group = document.createElement('optgroup');
+                        group.label = serieKey;
+                        sel.appendChild(group);
+                        groupLabel = serieKey;
+                    }
+                    const o = document.createElement('option');
+                    o.value = d.id; o.textContent = getDuoLabel(d.id);
+                    group.appendChild(o);
+                });
+            };
+
+            buildOptions(slotSel, false, true);
+            buildOptions(slotSel2, true, false);
+
+            filterSel.innerHTML = '<option value="ALL">Toutes les équipes</option>';
+            let filterGroup = null, filterGroupLabel = null;
+            sortedDuos().forEach(d => {
+                const serieKey = d.serie ? serieLabel(d.serie) : 'Sans série';
+                if (serieKey !== filterGroupLabel) {
+                    filterGroup = document.createElement('optgroup');
+                    filterGroup.label = serieKey;
+                    filterSel.appendChild(filterGroup);
+                    filterGroupLabel = serieKey;
+                }
+                const o = document.createElement('option');
+                o.value = d.id; o.textContent = getDuoLabel(d.id);
+                filterGroup.appendChild(o);
+            });
+        }
+
+        function changeMonth(delta) {
+            let m = currentMonth + delta;
+            let y = currentYear;
+            if (m > 11) { m = 0; y = Math.min(2040, y + 1); }
+            else if (m < 0) { m = 11; y = Math.max(2026, y - 1); }
+            currentMonth = m; currentYear = y;
+            document.getElementById('monthSelect').value = m;
+            document.getElementById('yearSelect').value = y;
+            updateView();
+        }
+
+        function updateView() {
+            currentYear = parseInt(document.getElementById('yearSelect').value);
+            currentMonth = parseInt(document.getElementById('monthSelect').value);
+
+            document.getElementById('periodDisplay').textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+
+            const monthSlots = getMonthSlots();
+            renderCalendar(monthSlots);
+            updateStats(monthSlots);
+        }
+
+        function getMonthSlots() {
+            const fTrinquet = document.getElementById('filterTrinquet').value;
+            const fDuo = document.getElementById('filterDuo').value;
+            const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-`;
+            return slotsData.filter(s =>
+                s.date.startsWith(prefix) &&
+                (fTrinquet === 'ALL' || s.trinquet === fTrinquet) &&
+                (fDuo === 'ALL' || s.duoId === fDuo || s.duoId2 === fDuo)
+            );
+        }
+
+        // ---- Calendar rendering ----
+        function buildMonthDays() {
+            const first = new Date(currentYear, currentMonth, 1);
+            // JS getDay: Sun=0..Sat=6. Convert to Mon=0..Sun=6
+            const offset = (first.getDay() + 6) % 7;
+            const start = new Date(first);
+            start.setDate(first.getDate() - offset);
+
+            const days = [];
+            for (let i = 0; i < 42; i++) {
+                const d = new Date(start);
+                d.setDate(start.getDate() + i);
+                days.push(d);
+            }
+            return days;
+        }
+
+        function dateISO(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function renderCalendar(monthSlots) {
+            const body = document.getElementById('calendarBody');
+            body.innerHTML = '';
+
+            const days = buildMonthDays();
+            const todayISO = dateISO(new Date());
+
+            days.forEach(d => {
+                const iso = dateISO(d);
+                const inMonth = d.getMonth() === currentMonth;
+                const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+                const isToday = iso === todayISO;
+
+                const cell = document.createElement('div');
+                cell.className = `cal-cell relative rounded-lg p-1 border text-xs cursor-pointer group flex flex-col gap-1 overflow-hidden ${
+                    inMonth
+                        ? (isWeekend ? 'bg-indigo-50/40 border-indigo-100 hover:bg-indigo-100/50' : 'bg-white border-slate-200 hover:bg-slate-50')
+                        : 'bg-slate-50/60 border-slate-200/60 opacity-50'
+                }`;
+
+                const header = document.createElement('div');
+                header.className = `flex items-center justify-between ${isToday ? 'text-indigo-600' : 'text-slate-500'}`;
+                header.innerHTML = `
+                    <span class="font-bold text-sm ${inMonth ? '' : 'text-slate-400'}">${d.getDate()}</span>
+                    ${isToday ? '<span class="text-[8px] bg-indigo-600 text-white px-1 rounded font-bold">AUJ</span>' : ''}
+                `;
+                cell.appendChild(header);
+
+                // Slots for this day
+                const daySlots = monthSlots
+                    .filter(s => s.date === iso)
+                    .sort((a, b) => a.hour.localeCompare(b.hour));
+
+                daySlots.forEach(s => cell.appendChild(createSlotCard(s)));
+
+                cell.onclick = (e) => {
+                    if (e.target === cell || e.target === header || e.target.parentElement === header) {
+                        if (isAdmin) openAddModal(iso);
+                    }
+                };
+
+                body.appendChild(cell);
+            });
+        }
+
+        // Badge visuel de série (ex: "1re") à afficher devant le nom d'une équipe
+        function serieBadgeHTML(duoId) {
+            const short = serieShort(getDuoSerie(duoId));
+            if (!short) return '';
+            return `<span class="inline-block text-[7px] font-extrabold bg-white/90 text-slate-800 rounded px-1 leading-tight align-middle mr-1">${short}</span>`;
+        }
+
+        // Ligne équipe(s) d'un créneau, avec badge de série devant chaque nom
+        function getSlotTeamsHTML(slot) {
+            const t1 = `${serieBadgeHTML(slot.duoId)}${getDuoLabel(slot.duoId)}`;
+            if (slot.duoId2 && slot.duoId2 !== 'NONE') {
+                const t2 = `${serieBadgeHTML(slot.duoId2)}${getDuoLabel(slot.duoId2)}`;
+                return `${t1} <span class="opacity-70">vs</span> ${t2}`;
+            }
+            return t1;
+        }
+
+        function createSlotCard(slot) {
+            const card = document.createElement('div');
+            const courtColor = getCourtColor(slot.trinquet);
+            const bg = `bg-${courtColor}-600 text-white border-${courtColor}-700`;
+
+            const startH = parseInt(slot.hour.split(':')[0]);
+            const dur = parseFloat(slot.duration) || 1;
+            const endH = startH + Math.floor(dur);
+            const endM = dur % 1 !== 0 ? '30' : '00';
+            const startStr = `${String(startH).padStart(2,'0')}h`;
+            const endStr = `${String(endH).padStart(2,'0')}h${dur % 1 !== 0 ? '30' : ''}`;
+            const timeRange = dur % 1 !== 0 ? `${startStr}–${endH}h30` : `${startStr}–${endStr}`;
+
+            card.className = `${bg} px-1.5 py-1 rounded-md border shadow-sm cursor-pointer hover:scale-[1.02] transition`;
+            card.onclick = (e) => { e.stopPropagation(); openEditModal(slot.id); };
+            card.innerHTML = `
+                <div class="font-extrabold text-[11px] leading-tight uppercase tracking-tight truncate">${slot.trinquet}</div>
+                <div class="flex justify-between items-start gap-1">
+                    <span class="font-bold text-[10px] leading-tight">${timeRange}</span>
+                </div>
+                <div class="text-[10px] font-semibold leading-tight line-clamp-2">${slot.title}</div>
+                <div class="text-[9px] opacity-90 flex items-center gap-1"><i class="fa-solid fa-user-tie text-[8px]"></i><span class="leading-tight">${getSlotTeamsHTML(slot)}</span></div>
+            `;
+            return card;
+        }
+
+        function updateStats(slots) {
+            document.getElementById('statCount').textContent = slots.length;
+            const totalH = slots.reduce((acc, s) => acc + (parseFloat(s.duration) || 1), 0);
+            document.getElementById('statHours').textContent = `${Number.isInteger(totalH) ? totalH : totalH.toFixed(1)}h`;
+            const activeDuos = new Set();
+            slots.forEach(s => {
+                if (s.duoId) activeDuos.add(s.duoId);
+                if (s.duoId2 && s.duoId2 !== 'NONE') activeDuos.add(s.duoId2);
+            });
+            document.getElementById('statDuos').textContent = activeDuos.size;
+        }
+
+        // ---- Slot modal ----
+        // Bascule le formulaire en lecture seule pour le mode Utilisateur
+        function setSlotFormEditable(editable) {
+            ['slotTitle','slotDate','slotHour','slotDuration','slotTrinquet','slotDuo','slotDuo2'].forEach(id => {
+                document.getElementById(id).disabled = !editable;
+            });
+            document.getElementById('btnSaveSlot').classList.toggle('hidden', !editable);
+            document.getElementById('slotReadOnlyHint').classList.toggle('hidden', editable);
+            if (!editable) document.getElementById('btnDeleteSlot').classList.add('hidden');
+        }
+
+        // Met à jour la pastille de couleur à côté du sélecteur de trinquet
+        function updateSlotTrinquetDot() {
+            const name = document.getElementById('slotTrinquet').value;
+            const dot = document.getElementById('slotTrinquetDot');
+            const color = getCourtColor(name);
+            dot.className = `w-3 h-3 rounded-full bg-${color}-500 shrink-0`;
+        }
+
+        function openAddModal(dateISOStr = null) {
+            if (!requireAdmin()) return;
+
+            document.getElementById('slotId').value = '';
+            document.getElementById('slotTitle').value = '';
+            document.getElementById('slotDate').value = dateISOStr || dateToStr(new Date(currentYear, currentMonth, new Date().getDate()));
+            document.getElementById('slotHour').value = '14:00';
+            document.getElementById('slotDuration').value = '2';
+            document.getElementById('slotTrinquet').value = trinquetsData[0] ? trinquetsData[0].name : '';
+            document.getElementById('slotDuo').value = duosData[0] ? duosData[0].id : '';
+            document.getElementById('slotDuo2').value = 'NONE';
+            updateSlotTrinquetDot();
+            document.getElementById('btnDeleteSlot').classList.add('hidden');
+            setSlotFormEditable(true);
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-calendar-plus text-indigo-400 mr-2"></i> Nouveau Créneau de Trinquet';
+
+            const modal = document.getElementById('slotModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function dateToStr(d) {
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        function openEditModal(slotId) {
+            const slot = slotsData.find(s => s.id === slotId);
+            if (!slot) return;
+
+            document.getElementById('slotId').value = slot.id;
+            document.getElementById('slotTitle').value = slot.title;
+            document.getElementById('slotDate').value = slot.date;
+            document.getElementById('slotHour').value = slot.hour;
+            document.getElementById('slotDuration').value = slot.duration;
+            document.getElementById('slotTrinquet').value = slot.trinquet;
+            document.getElementById('slotDuo').value = slot.duoId || '';
+            document.getElementById('slotDuo2').value = slot.duoId2 || 'NONE';
+            updateSlotTrinquetDot();
+
+            setSlotFormEditable(isAdmin);
+            if (isAdmin) document.getElementById('btnDeleteSlot').classList.remove('hidden');
+            document.getElementById('modalTitle').innerHTML = isAdmin
+                ? '<i class="fa-solid fa-calendar-plus text-indigo-400 mr-2"></i> Modifier le Créneau'
+                : '<i class="fa-solid fa-eye text-slate-400 mr-2"></i> Détail du Créneau';
+
+            const modal = document.getElementById('slotModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            if (!requireAdmin()) return;
+
+            const id = document.getElementById('slotId').value;
+            const title = document.getElementById('slotTitle').value;
+            const date = document.getElementById('slotDate').value;
+            const hour = document.getElementById('slotHour').value;
+            const duration = parseFloat(document.getElementById('slotDuration').value);
+            const trinquet = document.getElementById('slotTrinquet').value;
+            const duoId = document.getElementById('slotDuo').value;
+            const duoId2 = document.getElementById('slotDuo2').value;
+
+            if (!date) { showToast("Veuillez sélectionner une date."); return; }
+            if (!duoId) { showToast("Veuillez affecter l'équipe 1 (duo)."); return; }
+            if (duoId2 && duoId2 !== 'NONE' && duoId2 === duoId) {
+                showToast("L'équipe adverse doit être différente de l'équipe 1.");
+                return;
+            }
+
+            // Conflict check: same trinquet, same date, overlapping hours
+            const startH = parseInt(hour.split(':')[0]);
+            const endH = startH + duration;
+            const conflict = slotsData.find(s => s.id !== id && s.date === date && s.trinquet === trinquet && hoursOverlap(s, startH, endH));
+            if (conflict) {
+                showToast(`Conflit : ${trinquet} déjà occupé ce jour à ${conflict.hour}.`);
+                return;
+            }
+
+            if (id) {
+                const index = slotsData.findIndex(s => s.id === id);
+                if (index !== -1) slotsData[index] = { ...slotsData[index], title, date, hour, duration, trinquet, duoId, duoId2 };
+            } else {
+                slotsData.push({ id: Date.now().toString(), title, date, hour, duration, trinquet, duoId, duoId2 });
+            }
+
+            saveSlotStorage();
+            closeModal('slotModal');
+
+            // Jump to the slot's month if different
+            const [sy, sm] = date.split('-').map(n => parseInt(n));
+            if (sy !== currentYear || sm - 1 !== currentMonth) {
+                currentYear = sy; currentMonth = sm - 1;
+                document.getElementById('yearSelect').value = sy;
+                document.getElementById('monthSelect').value = sm - 1;
+            }
+            updateView();
+            showToast("Créneau enregistré !");
+        }
+
+        function hoursOverlap(s, startH, endH) {
+            const sStart = parseInt(s.hour.split(':')[0]);
+            const sDur = parseFloat(s.duration) || 1;
+            const sEnd = sStart + sDur;
+            return startH < sEnd && endH > sStart;
+        }
+
+        function deleteCurrentSlot() {
+            if (!requireAdmin()) return;
+            const id = document.getElementById('slotId').value;
+            if (!id) return;
+            slotsData = slotsData.filter(s => s.id !== id);
+            saveSlotStorage();
+            closeModal('slotModal');
+            updateView();
+            showToast("Créneau supprimé.");
+        }
+
+        // ---- Copier / Coller les créneaux d'un mois à l'autre (sans les équipes) ----
+        // Utile pour les créneaux récurrents (mêmes horaires/trinquets chaque mois) :
+        // on copie la trame du mois, on change de mois, on colle, puis on assigne
+        // les équipes au cas par cas. Le presse-papier reste en mémoire uniquement
+        // (il n'est jamais persisté et se vide à la fermeture du fichier).
+        let slotClipboard = null; // { label, items: [{day, hour, duration, trinquet, title, color}] }
+
+        function updateClipboardUI() {
+            const btnPaste = document.getElementById('btnPasteSlots');
+            const label = document.getElementById('pasteBtnLabel');
+            const btnClear = document.getElementById('btnClearClipboard');
+            const count = slotClipboard ? slotClipboard.items.length : 0;
+
+            label.textContent = slotClipboard ? `Coller (${count}) — ${slotClipboard.label}` : 'Coller (0)';
+            btnPaste.classList.toggle('opacity-40', count === 0);
+            btnPaste.classList.toggle('cursor-not-allowed', count === 0);
+            btnClear.classList.toggle('hidden', count === 0);
+        }
+
+        function copyMonthSlots() {
+            if (!requireAdmin()) return;
+            const monthSlots = getMonthSlotsUnfiltered();
+            if (monthSlots.length === 0) {
+                showToast("Aucun créneau à copier sur ce mois.");
+                return;
+            }
+            slotClipboard = {
+                label: `${MONTHS[currentMonth]} ${currentYear}`,
+                items: monthSlots.map(s => {
+                    const d = new Date(`${s.date}T00:00:00`);
+                    const dayOfMonth = d.getDate();
+                    return {
+                        weekday: d.getDay(), // 0=Dim ... 6=Sam
+                        occurrence: Math.ceil(dayOfMonth / 7), // 1er, 2e, 3e... de ce jour dans le mois
+                        hour: s.hour,
+                        duration: s.duration,
+                        trinquet: s.trinquet,
+                        title: s.title
+                    };
+                })
+            };
+            updateClipboardUI();
+            showToast(`${monthSlots.length} créneau(x) copié(s) (sans les équipes). Changez de mois puis cliquez sur "Coller".`);
+        }
+
+        // Trouve le jour du mois correspondant à la n-ième occurrence d'un jour de semaine donné
+        // weekday: 0=Dim ... 6=Sam (comme Date.getDay()) ; occurrence: 1er, 2e, 3e...
+        function getNthWeekdayOfMonth(year, month, weekday, occurrence) {
+            const firstDay = new Date(year, month, 1);
+            const firstWeekday = firstDay.getDay();
+            const day = 1 + ((weekday - firstWeekday + 7) % 7) + (occurrence - 1) * 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            if (day > daysInMonth) return null;
+            return day;
+        }
+
+        function pasteMonthSlots() {
+            if (!requireAdmin()) return;
+            if (!slotClipboard || slotClipboard.items.length === 0) {
+                showToast("Le presse-papier est vide. Copiez d'abord un mois.");
+                return;
+            }
+
+            let added = 0, skippedConflict = 0, skippedDay = 0;
+
+            slotClipboard.items.forEach(item => {
+                const day = getNthWeekdayOfMonth(currentYear, currentMonth, item.weekday, item.occurrence);
+                if (!day) { skippedDay++; return; }
+                const date = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const startH = parseInt(item.hour.split(':')[0]);
+                const dur = parseFloat(item.duration) || 1;
+                const endH = startH + dur;
+                const conflict = slotsData.find(s => s.date === date && s.trinquet === item.trinquet && hoursOverlap(s, startH, endH));
+                if (conflict) { skippedConflict++; return; }
+
+                slotsData.push({
+                    id: `${Date.now().toString()}${Math.random().toString(36).slice(2, 7)}`,
+                    date,
+                    hour: item.hour,
+                    duration: item.duration,
+                    trinquet: item.trinquet,
+                    title: item.title,
+                    duoId: '',
+                    duoId2: 'NONE'
+                });
+                added++;
+            });
+
+            saveSlotStorage();
+            updateView();
+
+            let msg = `${added} créneau(x) collé(s) dans ${MONTHS[currentMonth]} ${currentYear} — pensez à assigner les équipes.`;
+            if (skippedConflict) msg += ` ${skippedConflict} ignoré(s) (conflit horaire).`;
+            if (skippedDay) msg += ` ${skippedDay} ignoré(s) (ce jour de semaine n'a pas assez d'occurrences ce mois-ci).`;
+            showToast(msg, added === 0);
+        }
+
+        function clearSlotClipboard() {
+            if (!requireAdmin()) return;
+            slotClipboard = null;
+            updateClipboardUI();
+            showToast("Presse-papier vidé.");
+        }
+
+        // Créneaux du mois affiché, indépendamment des filtres actifs (utilisé pour la copie)
+        function getMonthSlotsUnfiltered() {
+            const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-`;
+            return slotsData.filter(s => s.date.startsWith(prefix));
+        }
+
+        // ---- Courts (trinquets) modal ----
+        function openCourtsModal() {
+            if (!requireAdmin()) return;
+            const list = document.getElementById('courtsList');
+            list.innerHTML = '';
+            if (trinquetsData.length === 0) addCourtRow();
+            trinquetsData.forEach(t => list.appendChild(buildCourtRow(t)));
+            const modal = document.getElementById('courtsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function buildCourtRow(court) {
+            court = court || { name: '', color: DEFAULT_COURT_COLOR };
+            const row = document.createElement('div');
+            row.className = 'court-row flex flex-col gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2';
+
+            const swatches = COURT_COLOR_PALETTE.map(c => `
+                <button type="button" title="${c.label}" data-color="${c.id}" onclick="selectCourtColor(this)"
+                    class="court-color-swatch w-5 h-5 rounded-full bg-${c.id}-500 border-2 transition ${c.id === court.color ? 'border-slate-800 ring-2 ring-offset-1 ring-slate-400' : 'border-white'}"></button>
+            `).join('');
+
+            row.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot text-teal-500 text-xs ml-1"></i>
+                    <input type="text" class="court-name flex-1 bg-white border border-slate-300 rounded-md p-1.5 text-xs focus:ring-2 focus:ring-teal-500" placeholder="ex: Trinquet Principal" value="${(court.name || '').replace(/"/g, '&quot;')}">
+                    <input type="hidden" class="court-color" value="${court.color || DEFAULT_COURT_COLOR}">
+                    <button type="button" onclick="this.closest('.court-row').remove()" class="text-rose-500 hover:text-rose-700 px-2 py-1 text-xs"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap pl-6">${swatches}</div>
+            `;
+            return row;
+        }
+
+        function selectCourtColor(btn) {
+            const row = btn.closest('.court-row');
+            row.querySelectorAll('.court-color-swatch').forEach(s => {
+                s.classList.remove('border-slate-800', 'ring-2', 'ring-offset-1', 'ring-slate-400');
+                s.classList.add('border-white');
+            });
+            btn.classList.remove('border-white');
+            btn.classList.add('border-slate-800', 'ring-2', 'ring-offset-1', 'ring-slate-400');
+            row.querySelector('.court-color').value = btn.dataset.color;
+        }
+
+        function addCourtRow() {
+            if (!requireAdmin()) return;
+            const list = document.getElementById('courtsList');
+            const nextColor = COURT_COLOR_PALETTE[list.children.length % COURT_COLOR_PALETTE.length].id;
+            list.appendChild(buildCourtRow({ name: '', color: nextColor }));
+            list.scrollTop = list.scrollHeight;
+        }
+
+        function saveCourts() {
+            if (!requireAdmin()) return;
+            const rows = document.querySelectorAll('#courtsList > .court-row');
+            const newCourts = [];
+            const usedNames = new Set();
+            rows.forEach(row => {
+                const name = row.querySelector('.court-name').value.trim();
+                const color = row.querySelector('.court-color').value || DEFAULT_COURT_COLOR;
+                if (name && !usedNames.has(name)) { usedNames.add(name); newCourts.push({ name, color }); }
+            });
+
+            if (newCourts.length === 0) {
+                showToast("Ajoutez au moins un trinquet.");
+                return;
+            }
+
+            trinquetsData = newCourts;
+            saveCourtStorage();
+            populateTrinquetSelects();
+            updateView();
+            closeModal('courtsModal');
+            showToast("Trinquets mis à jour !");
+        }
+
+        // ---- Teams modal ----
+        function openTeamsModal() {
+            if (!requireAdmin()) return;
+            const list = document.getElementById('duosList');
+            list.innerHTML = '';
+            if (duosData.length === 0) addDuoRow();
+            let modalGroupLabel = null;
+            sortedDuos().forEach(d => {
+                const serieKey = d.serie ? serieLabel(d.serie) : 'Sans série';
+                if (serieKey !== modalGroupLabel) {
+                    const header = document.createElement('div');
+                    header.className = 'text-[10px] font-bold uppercase tracking-wider text-sky-700 mt-2 first:mt-0 px-1';
+                    header.textContent = serieKey;
+                    list.appendChild(header);
+                    modalGroupLabel = serieKey;
+                }
+                list.appendChild(buildDuoRow(d));
+            });
+            const modal = document.getElementById('teamsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function buildDuoRow(duo) {
+            const row = document.createElement('div');
+            row.className = 'duo-row flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2';
+            row.dataset.id = duo.id || '';
+            const serie = duo.serie || '1';
+            const serieOpts = ['1','2','3','4'].map(s =>
+                `<option value="${s}"${s === serie ? ' selected' : ''}>${SERIE_LABELS[s]}</option>`
+            ).join('');
+            row.innerHTML = `
+                <select class="duo-serie bg-white border border-slate-300 rounded-md p-1.5 text-xs focus:ring-2 focus:ring-sky-500">${serieOpts}</select>
+                <div class="flex-1 grid grid-cols-2 gap-2">
+                    <input type="text" class="duo-p1 bg-white border border-slate-300 rounded-md p-1.5 text-xs focus:ring-2 focus:ring-sky-500" placeholder="Joueur 1" value="${(duo.players && duo.players[0]) || ''}">
+                    <input type="text" class="duo-p2 bg-white border border-slate-300 rounded-md p-1.5 text-xs focus:ring-2 focus:ring-sky-500" placeholder="Joueur 2" value="${(duo.players && duo.players[1]) || ''}">
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 px-2 py-1 text-xs"><i class="fa-solid fa-trash"></i></button>
+            `;
+            return row;
+        }
+
+        function addDuoRow() {
+            if (!requireAdmin()) return;
+            const list = document.getElementById('duosList');
+            list.appendChild(buildDuoRow({ id: '', players: ['', ''] }));
+            list.scrollTop = list.scrollHeight;
+        }
+
+        function saveTeams() {
+            if (!requireAdmin()) return;
+            const rows = document.querySelectorAll('#duosList > .duo-row');
+            const newDuos = [];
+            rows.forEach(row => {
+                const p1 = row.querySelector('.duo-p1').value.trim();
+                const p2 = row.querySelector('.duo-p2').value.trim();
+                const serie = row.querySelector('.duo-serie').value;
+                if (!p1 && !p2) return;
+                const id = row.dataset.id || `d${Date.now()}_${newDuos.length}`;
+                newDuos.push({ id, players: [p1, p2], serie });
+            });
+
+            if (newDuos.length === 0) {
+                showToast("Ajoutez au moins une équipe de deux joueurs.");
+                return;
+            }
+
+            duosData = newDuos;
+            saveDuoStorage();
+            populateDuoSelects();
+            updateView();
+            closeModal('teamsModal');
+            showToast("Équipes mises à jour !");
+        }
+
+        // ---- Exports (lecture seule : disponibles en mode Utilisateur) ----
+        function exportICSFile() {
+            const monthSlots = getMonthSlots();
+            if (monthSlots.length === 0) { showToast("Aucun créneau à exporter pour ce mois."); return; }
+
+            let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Planning Trinquets//FR\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n";
+
+            monthSlots.forEach(s => {
+                const [y, m, d] = s.date.split('-');
+                const startH = parseInt(s.hour.split(':')[0]);
+                const dur = parseFloat(s.duration) || 1;
+                const endH = startH + Math.floor(dur);
+                const endMin = dur % 1 !== 0 ? '30' : '00';
+                const startMin = '00';
+
+                const dtStart = `${y}${m}${d}T${String(startH).padStart(2,'0')}${startMin}00`;
+                const dtEnd = `${y}${m}${d}T${String(endH).padStart(2,'0')}${endMin}00`;
+
+                ics += "BEGIN:VEVENT\r\n";
+                ics += `UID:slot-${s.id}-${s.date}@trinquet.local\r\n`;
+                ics += `SUMMARY:${s.title} — ${s.trinquet} (${getSlotTeamsLabel(s)})\r\n`;
+                ics += `DESCRIPTION:Trinquet: ${s.trinquet}\\nÉquipes: ${getSlotTeamsLabel(s)}\\nSérie: ${serieLabel(getDuoSerie(s.duoId)) || '—'}\\nDurée: ${s.duration}h\r\n`;
+                ics += `LOCATION:${s.trinquet}\r\n`;
+                ics += `DTSTART:${dtStart}\r\n`;
+                ics += `DTEND:${dtEnd}\r\n`;
+                ics += "END:VEVENT\r\n";
+            });
+
+            ics += "END:VCALENDAR\r\n";
+
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `trinquets_${currentYear}_${String(currentMonth+1).padStart(2,'0')}.ics`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("Fichier .ics téléchargé ! Importez-le dans Outlook ou Google Calendar.");
+        }
+
+        function exportCSVFile() {
+            const monthSlots = getMonthSlots();
+            if (monthSlots.length === 0) { showToast("Aucun créneau enregistré ce mois-ci."); return; }
+
+            let csv = "\uFEFFID;Date;Jour;Heure;Duree;Trinquet;Serie;Equipe1;Joueur1;Joueur2;Equipe2;Joueur3;Joueur4;Titre\n";
+            const dayNames = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+            monthSlots.forEach(s => {
+                const [y,m,d] = s.date.split('-').map(Number);
+                const wd = new Date(y, m-1, d).getDay();
+                const duo1 = duosData.find(dd => dd.id === s.duoId);
+                const duo2 = (s.duoId2 && s.duoId2 !== 'NONE') ? duosData.find(dd => dd.id === s.duoId2) : null;
+                const p1 = duo1 ? (duo1.players[0] || '') : '';
+                const p2 = duo1 ? (duo1.players[1] || '') : '';
+                const p3 = duo2 ? (duo2.players[0] || '') : '';
+                const p4 = duo2 ? (duo2.players[1] || '') : '';
+                const serie = serieLabel(getDuoSerie(s.duoId)) || '';
+                csv += `"${s.id}";"${s.date}";"${dayNames[wd]}";"${s.hour}";"${s.duration}h";"${s.trinquet}";"${serie}";"${getDuoLabel(s.duoId)}";"${p1}";"${p2}";"${duo2 ? getDuoLabel(s.duoId2) : ''}";"${p3}";"${p4}";"${s.title}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `trinquets_${currentYear}_${String(currentMonth+1).padStart(2,'0')}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("Fichier CSV généré ! Prêt pour Microsoft Excel.");
+        }
+
+        function openShareModal() {
+            document.getElementById('jsonShareText').value = JSON.stringify({ trinquets: trinquetsData, duos: duosData, slots: slotsData }, null, 2);
+            applyModeUI();
+            const modal = document.getElementById('shareModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function copyShareCode() {
+            const textarea = document.getElementById('jsonShareText');
+            textarea.select();
+            document.execCommand('copy');
+            showToast("Code du planning copié dans le presse-papier !");
+        }
+
+        function importShareCode() {
+            if (!requireAdmin()) return;
+            try {
+                const parsed = JSON.parse(document.getElementById('jsonShareText').value);
+                if (parsed && Array.isArray(parsed.duos) && Array.isArray(parsed.slots)) {
+                    duosData = parsed.duos;
+                    slotsData = parsed.slots;
+                    if (Array.isArray(parsed.trinquets)) {
+                        trinquetsData = parsed.trinquets.map((t, i) => typeof t === 'string'
+                            ? { name: t, color: COURT_COLOR_PALETTE[i % COURT_COLOR_PALETTE.length].id }
+                            : { name: t.name, color: t.color || DEFAULT_COURT_COLOR });
+                    }
+                    saveDuoStorage();
+                    saveSlotStorage();
+                    if (Array.isArray(parsed.trinquets)) saveCourtStorage();
+                    populateTrinquetSelects();
+                    populateDuoSelects();
+                    updateView();
+                    closeModal('shareModal');
+                    showToast("Planning réimporté avec succès !");
+                } else {
+                    showToast("Format de données invalide.");
+                }
+            } catch (err) {
+                showToast("Erreur lors de l'importation. Vérifiez le format JSON.");
+            }
+        }
+
+        // ---- Exposition contrôlée vers l'attribut global (requis par les
+        // gestionnaires onclick/onchange/onsubmit du HTML). Les données
+        // sensibles (isAdmin, duosData, slotsData…) restent, elles,
+        // strictement privées à cette fermeture et ne sont jamais posées
+        // sur `window` : impossible de les modifier depuis la console.
+        Object.assign(window, {
+            changeMonth, updateView, openAddModal, openTeamsModal, openCourtsModal,
+            exportICSFile, exportCSVFile, openShareModal, closeModal, deleteCurrentSlot,
+            addDuoRow, saveTeams, addCourtRow, saveCourts, selectCourtColor, copyShareCode, importShareCode,
+            handleFormSubmit, openLoginModal, handleLoginSubmit, logoutAdmin, updateSlotTrinquetDot,
+            copyMonthSlots, pasteMonthSlots, clearSlotClipboard
+        });
+    })();
+    </script>
+</body>
+</html>
